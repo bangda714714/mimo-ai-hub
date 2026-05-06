@@ -1,0 +1,33 @@
+version: "3.8"
+
+services:
+  mimo-ai-hub:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mimo-ai-hub:latest
+    container_name: mimo-ai-hub
+    restart: unless-stopped
+    environment:
+      - MIMO_API_KEY=${MIMO_API_KEY:-}
+      - MIMO_DEFAULT_MODEL=${MIMO_DEFAULT_MODEL:-mimo-v2.5-reasoning}
+      - MIMO_LOG_LEVEL=${MIMO_LOG_LEVEL:-INFO}
+    volumes:
+      - ./output:/app/output
+      - ./examples:/app/examples
+    command: ["examples/basic_chat.py"]
+
+  mimo-notebook:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mimo-ai-hub:latest
+    container_name: mimo-notebook
+    ports:
+      - "8888:8888"
+    environment:
+      - MIMO_API_KEY=${MIMO_API_KEY:-}
+    volumes:
+      - ./output:/app/output
+      - .:/app
+    command: ["-m", "jupyter", "lab", "--ip=0.0.0.0", "--port=8888", "--allow-root", "--no-browser"]
